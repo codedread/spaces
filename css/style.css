@@ -172,6 +172,7 @@ a.active {
     height: 68px;
     padding: 0 30px;
     background-color: #91e0c5;
+    border-bottom: 2px solid #81d4b8;
     white-space: nowrap;
 }
 .header h1 {
