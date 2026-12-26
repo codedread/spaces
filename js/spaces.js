@@ -41,8 +41,8 @@ function renderSpacesList(spaces) {
         }
     });
 
-    if (nodes.openSpacesHeading) {
-        nodes.openSpacesHeading.textContent = formatOpenSpacesHeading(windowCount, tabCount);
+    if (nodes.openSpacesCounts) {
+        nodes.openSpacesCounts.textContent = formatOpenSpacesCounts(windowCount, tabCount);
     }
 }
 
@@ -807,7 +807,7 @@ export function initializeSpaces() {
     // initialise global handles to key elements (singletons)
     nodes.home = document.getElementById('spacesHome');
     nodes.openSpaces = document.getElementById('openSpaces');
-    nodes.openSpacesHeading = document.getElementById('openSpacesHeading');
+    nodes.openSpacesCounts = document.getElementById('openSpacesCounts');
     nodes.closedSpaces = document.getElementById('closedSpaces');
     nodes.activeTabs = document.getElementById('activeTabs');
     nodes.historicalTabs = document.getElementById('historicalTabs');
@@ -924,26 +924,26 @@ async function getSpacesForBackup() {
 }
 
 /**
- * Builds the "Open Spaces" heading text, including the open tab and window counts.
+ * Builds the counts line shown under the "Open Spaces" heading.
  *
  * @param {number} windowCount - Number of open (normal) Chrome windows
  * @param {number} tabCount - Number of tabs across those windows
- * @returns {string} The heading text
+ * @returns {string} The counts text, e.g. '5 tabs, 2 windows'
  *
  * @example
- * formatOpenSpacesHeading(2, 5) // returns: 'Open Spaces (5 tabs across 2 windows)'
- * formatOpenSpacesHeading(1, 1) // returns: 'Open Spaces (1 tab across 1 window)'
+ * formatOpenSpacesCounts(2, 5) // returns: '5 tabs, 2 windows'
+ * formatOpenSpacesCounts(1, 1) // returns: '1 tab, 1 window'
  */
-function formatOpenSpacesHeading(windowCount, tabCount) {
+function formatOpenSpacesCounts(windowCount, tabCount) {
     const tabs = `${tabCount} tab${tabCount === 1 ? '' : 's'}`;
     const windows = `${windowCount} window${windowCount === 1 ? '' : 's'}`;
-    return `Open Spaces (${tabs} across ${windows})`;
+    return `${tabs}, ${windows}`;
 }
 
 // Export for testing
 export {
     addDuplicateMetadata,
-    formatOpenSpacesHeading,
+    formatOpenSpacesCounts,
     getSpacesForBackup,
     handleClose,
     handleCloseTab,

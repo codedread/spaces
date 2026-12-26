@@ -1,26 +1,26 @@
 /**
- * Unit tests for formatOpenSpacesHeading in js/spaces.js
+ * Unit tests for formatOpenSpacesCounts in js/spaces.js
  */
 import { setupTestMocks } from './helpers.js';
-import { formatOpenSpacesHeading } from '../js/spaces.js';
+import { formatOpenSpacesCounts } from '../js/spaces.js';
 
 setupTestMocks();
 
-describe('formatOpenSpacesHeading', () => {
+describe('formatOpenSpacesCounts', () => {
     test('pluralizes tabs and windows', () => {
-        expect(formatOpenSpacesHeading(2, 5)).toBe('Open Spaces (5 tabs across 2 windows)');
+        expect(formatOpenSpacesCounts(2, 5)).toBe('5 tabs, 2 windows');
     });
 
     test('uses singular for one tab and one window', () => {
-        expect(formatOpenSpacesHeading(1, 1)).toBe('Open Spaces (1 tab across 1 window)');
+        expect(formatOpenSpacesCounts(1, 1)).toBe('1 tab, 1 window');
     });
 
     test('pluralizes tabs and windows independently', () => {
-        expect(formatOpenSpacesHeading(2, 1)).toBe('Open Spaces (1 tab across 2 windows)');
-        expect(formatOpenSpacesHeading(1, 3)).toBe('Open Spaces (3 tabs across 1 window)');
+        expect(formatOpenSpacesCounts(2, 1)).toBe('1 tab, 2 windows');
+        expect(formatOpenSpacesCounts(1, 3)).toBe('3 tabs, 1 window');
     });
 
     test('handles zero counts', () => {
-        expect(formatOpenSpacesHeading(0, 0)).toBe('Open Spaces (0 tabs across 0 windows)');
+        expect(formatOpenSpacesCounts(0, 0)).toBe('0 tabs, 0 windows');
     });
 });

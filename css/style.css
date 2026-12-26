@@ -160,6 +160,17 @@ a.active {
     font-size: 16px;
     font-weight: 400;
 }
+#openSpacesHeading {
+    margin-bottom: 0;
+    border-bottom: none;
+}
+#openSpacesCounts {
+    font-size: 12px;
+    color: #666;
+    padding-bottom: 15px;
+    margin-top: -15px;
+    border-bottom: 1px solid #91e0c5;
+}
 .mainContent ol,
 .mainContent ul {
     padding-left: 0px;

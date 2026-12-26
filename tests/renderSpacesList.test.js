@@ -31,7 +31,7 @@ describe('renderSpacesList', () => {
         nodes = {
             openSpaces: fakeElement('ul'),
             closedSpaces: fakeElement('ul'),
-            openSpacesHeading: fakeElement('h2'),
+            openSpacesCounts: fakeElement('div'),
         };
         setNodesForTesting(nodes);
     });
@@ -43,7 +43,7 @@ describe('renderSpacesList', () => {
             { sessionId: 2, windowId: false, name: 'Old', tabs: [{}, {}, {}, {}] },
         ]);
 
-        expect(nodes.openSpacesHeading.textContent).toBe('Open Spaces (5 tabs across 2 windows)');
+        expect(nodes.openSpacesCounts.textContent).toBe('5 tabs, 2 windows');
         expect(nodes.openSpaces.children).toHaveLength(2);
         expect(nodes.closedSpaces.children).toHaveLength(1);
     });
@@ -52,19 +52,19 @@ describe('renderSpacesList', () => {
         renderSpacesList([{ sessionId: 1, windowId: 10, name: 'Work', tabs: [{}, {}] }]);
         renderSpacesList([{ sessionId: 1, windowId: 10, name: 'Work', tabs: [{}] }]);
 
-        expect(nodes.openSpacesHeading.textContent).toBe('Open Spaces (1 tab across 1 window)');
+        expect(nodes.openSpacesCounts.textContent).toBe('1 tab, 1 window');
     });
 
     test('shows zero counts when no spaces are open', () => {
         renderSpacesList([{ sessionId: 2, windowId: false, name: 'Old', tabs: [{}] }]);
 
-        expect(nodes.openSpacesHeading.textContent).toBe('Open Spaces (0 tabs across 0 windows)');
+        expect(nodes.openSpacesCounts.textContent).toBe('0 tabs, 0 windows');
     });
 
     test('treats a missing tabs array as zero tabs', () => {
         renderSpacesList([{ sessionId: 1, windowId: 10, name: 'Work' }]);
 
-        expect(nodes.openSpacesHeading.textContent).toBe('Open Spaces (0 tabs across 1 window)');
+        expect(nodes.openSpacesCounts.textContent).toBe('0 tabs, 1 window');
     });
 
     test('appends the tab count to each space name', () => {
