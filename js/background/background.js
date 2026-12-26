@@ -10,6 +10,7 @@
 import { dbService } from './dbService.js';
 import { spacesService } from './spacesService.js';
 import * as common from '../common.js';
+import * as timing from '../timing.js';
 /** @typedef {common.LoadSpaceResult} LoadSpaceResult */
 /** @typedef {common.SessionPresence} SessionPresence */
 /** @typedef {common.Space} Space */
@@ -217,7 +218,9 @@ export function initializeServiceWorker() {
         (async () => {
             try {
                 // Ensure spacesService is initialized before processing any message
+                timing.mark('ensure-init-before');
                 await spacesService.ensureInitialized();
+                timing.mark('ensure-init-after');
 
                 const response = await processMessage(request, sender);
                 if (response !== undefined) {
@@ -254,6 +257,9 @@ export function initializeServiceWorker() {
 
     console.log(`Initializing spacesService...`);
     spacesService.initialiseSpaces();
+
+    // Timing instrumentation (see designs/timing-instrumentation.md)
+    timing.mark('sw-init-complete');
 
     // Make debugging function available globally in service worker scope
     globalThis.spaces = {
@@ -301,7 +307,16 @@ async function processMessage(request, sender) {
                 if (request.matchByTabs) {
                     matchByTabs = cleanParameter(request.matchByTabs);
                 }
-                return requestSpaceFromWindowId(windowId, matchByTabs);
+                // Timing instrumentation (see designs/timing-instrumentation.md).
+                // Record payload array *lengths*, not serialised size.
+                timing.mark('lookup-before', { matchByTabs: !!matchByTabs });
+                const space = await requestSpaceFromWindowId(windowId, matchByTabs);
+                timing.mark('lookup-after', { matchByTabs: !!matchByTabs });
+                timing.mark('reply-before', {
+                    spaceTabs: space && space.tabs ? space.tabs.length : 0,
+                    spaceHistory: space && space.history ? space.history.length : 0,
+                });
+                return space;
             }
             return undefined;
 
@@ -569,6 +584,14 @@ async function processMessage(request, sender) {
                 closePopupWindow();
             }
             return undefined;
+
+        case 'timingSnapshot':
+            // DevTools-only diagnostic; see designs/timing-instrumentation.md.
+            return timing.snapshot();
+
+        case 'timingClear':
+            timing.clear();
+            return true;
 
         default:
             return undefined;

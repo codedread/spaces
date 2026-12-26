@@ -2,10 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.1.12] - 2026-12-??
+## [1.1.12] - 2026-12-26
 
 - Spaces window now shows the number of open tabs and windows in the Open Spaces heading.
 - Spaces window shows the number of tabs per space.
+- Added `__spacesTiming()` DevTools diagnostic for first-use performance investigation (https://github.com/codedread/spaces/issues/35).
 
 ## [1.1.11] - 2026-10-02
 

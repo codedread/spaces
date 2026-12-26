@@ -4,7 +4,11 @@ import { getHashVariable } from './common.js';
 import { spacesRenderer } from './spacesRenderer.js';
 import { checkSessionOverwrite, escapeHtml } from './utils.js';
 import * as common from './common.js';
+import * as timing from './timing.js';
 /** @typedef {common.Space} Space */
+
+// Timing instrumentation (see designs/timing-instrumentation.md).
+timing.mark('popup-script-start');
 
 const UNSAVED_SESSION = '(unnamed window)';
 const NO_HOTKEY = 'no hotkey set';
@@ -62,11 +66,14 @@ export function getWindowIdFromContext(urlString, currentWindowId) {
 /** Initialize the popup window. */
 export function initializePopup() {
     document.addEventListener('DOMContentLoaded', async () => {
+        timing.mark('dom-ready');
         const url = getHashVariable('url', window.location.href);
         globalUrl = url !== '' ? decodeURIComponent(url) : false;
 
         // Get the current window ID if needed (for fallback when no hash parameter exists)
+        timing.mark('popup-getcurrent-before');
         const currentWindow = await chrome.windows.getCurrent({ populate: true });
+        timing.mark('popup-getcurrent-after');
 
         // Determine which window ID to use (from hash or current window)
         globalWindowId = getWindowIdFromContext(window.location.href, currentWindow.id);
@@ -79,6 +86,10 @@ export function initializePopup() {
             sessionName && sessionName !== 'false' ? sessionName : false;
         const action = getHashVariable('action', window.location.href);
 
+        const spaceAction = globalWindowId
+            ? 'requestSpaceFromWindowId'
+            : 'requestCurrentSpace';
+        timing.mark('popup-msg-before', { action: spaceAction });
         const requestSpacePromise = globalWindowId
             ? chrome.runtime.sendMessage({
                 action: 'requestSpaceFromWindowId',
@@ -87,11 +98,12 @@ export function initializePopup() {
             })
             : chrome.runtime.sendMessage({ action: 'requestCurrentSpace' });
 
-        requestSpacePromise.then(space => {
-            globalCurrentSpace = space;
-            renderCommon();
-            routeView(action);
-        });
+        const space = await requestSpacePromise;
+        timing.mark('popup-msg-after', { action: spaceAction });
+        globalCurrentSpace = space;
+        renderCommon();
+        routeView(action);
+        timing.mark('popup-first-render');
     });
 }
 
@@ -515,4 +527,20 @@ function handleEditSpace() {
         windowId: globalWindowId,
         edit: 'true',
     });
+}
+
+// DevTools-only diagnostic (see designs/timing-instrumentation.md).
+// In the popup's console: __spacesTiming() to get the report,
+// __spacesTiming(true) to also reset the buffer.
+if (typeof window !== 'undefined') {
+    window.__spacesTiming = async (clearAfter = false) => {
+        const [popupEvents, swEvents] = await Promise.all([
+            timing.popupSnapshot(), // local page-lifetime buffer
+            chrome.runtime.sendMessage({ action: 'timingSnapshot' }).catch(() => []),
+        ]);
+        const text = timing.formatReport(popupEvents, swEvents);
+        console.log(text, { copy: text }); // one-click Copy chip in DevTools
+        if (clearAfter) timing.clearAll();
+        return text;
+    };
 }

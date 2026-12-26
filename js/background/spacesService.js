@@ -7,6 +7,7 @@
 /** @typedef {import('./dbService.js').Session} Session */
 
 import { dbService, getSchema, DB_VERSION } from './dbService.js';
+import * as timing from '../timing.js';
 
 // Module-level properties
 const debug = false;
@@ -62,8 +63,10 @@ class SpacesService {
         this.setLastVersion(chrome.runtime.getManifest().version);
 
         try {
+            timing.mark('idb-fetch-all-before');
             const sessions = await dbService.fetchAllSessions();
-            
+            timing.mark('idb-fetch-all-after', { sessions: sessions.length });
+
             if (
                 chrome.runtime.getManifest().version === '0.18' &&
                 chrome.runtime.getManifest().version !== lastVersion
@@ -71,16 +74,23 @@ class SpacesService {
                 await this.resetAllSessionHashes(sessions);
             }
 
+            timing.mark('windows-getall-populate-before');
             const windows = await chrome.windows.getAll({ populate: true });
+            timing.mark('windows-getall-populate-after', {
+                windows: windows.length,
+                tabs: windows.reduce((sum, w) => sum + (w.tabs ? w.tabs.length : 0), 0),
+            });
             // populate session map from database
             this.sessions = sessions;
 
             // then try to match current open windows with saved sessions
+            timing.mark('session-match-before', { windows: windows.length });
             for (const curWindow of windows) {
                 if (!filterInternalWindows(curWindow)) {
                     await this._checkForSessionMatchDuringInit(curWindow);
                 }
             }
+            timing.mark('session-match-after', { windows: windows.length });
             
             // Initialization complete
             this.initialized = true;
@@ -132,10 +142,12 @@ class SpacesService {
      * @private
      */
     async _initialiseTabHistory() {
+        timing.mark('tabhistory-init-before');
         const tabs = await chrome.tabs.query({});
         for (const tab of tabs) {
             this.tabHistoryUrlMap[tab.id] = tab.url;
         }
+        timing.mark('tabhistory-init-after', { tabs: tabs.length });
     }
 
     /**
