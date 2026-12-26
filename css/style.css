@@ -224,6 +224,10 @@ a.active {
 .contentNav .active {
     font-weight: 600;
 }
+.contentNav .spaceTabCount {
+    font-size: 12px;
+    color: #888;
+}
 .contentBody {
     padding: 0 30px 40px;
 }

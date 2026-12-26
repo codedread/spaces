@@ -12,10 +12,14 @@ function fakeElement(tagName) {
         tagName,
         children: [],
         className: '',
-        innerHTML: '',
         textContent: '',
         setAttribute: jest.fn(),
-        appendChild(child) { this.children.push(child); },
+        appendChild(child) {
+            this.children.push(child);
+            this.textContent += child.textContent;
+        },
+        set innerHTML(value) { this.textContent = value.replace(/<[^>]*>/g, ''); },
+        get innerHTML() { return this.textContent; },
     };
 }
 
@@ -61,5 +65,22 @@ describe('renderSpacesList', () => {
         renderSpacesList([{ sessionId: 1, windowId: 10, name: 'Work' }]);
 
         expect(nodes.openSpacesHeading.textContent).toBe('Open Spaces (0 tabs across 1 window)');
+    });
+
+    test('appends the tab count to each space name', () => {
+        renderSpacesList([
+            { sessionId: 1, windowId: 10, name: 'Finances', tabs: [{}, {}, {}] },
+            { sessionId: false, windowId: 11, name: false, tabs: [{}] },
+            { sessionId: 2, windowId: false, name: 'Old' },
+        ]);
+
+        const [openNamed, openUnnamed] = nodes.openSpaces.children.map(el => el.children[0]);
+        const [closedUnnamed] = nodes.closedSpaces.children.map(el => el.children[0]);
+
+        // textContent ignores markup, so this stays valid if the name or count
+        // are later wrapped in spans or other elements.
+        expect(openNamed.textContent).toBe('Finances (3)');
+        expect(openUnnamed.textContent).toBe('Unnamed window (1)');
+        expect(closedUnnamed.textContent).toBe('Old (0)');
     });
 });

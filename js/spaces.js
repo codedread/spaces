@@ -59,11 +59,18 @@ function renderSpaceListEl(space) {
     }
     linkEl.setAttribute('href', hash);
 
+    const tabCount = space.tabs?.length || 0;
+
     if (space.name) {
         linkEl.innerHTML = escapeHtml(space.name);
     } else {
         linkEl.innerHTML = UNSAVED_SESSION;
     }
+
+    const countEl = document.createElement('span');
+    countEl.className = 'spaceTabCount';
+    countEl.textContent = ` (${tabCount})`;
+    linkEl.appendChild(countEl);
 
     // Check if this space should be selected based on current hash
     const currentSessionId = getHashVariable('sessionId', window.location.href);
